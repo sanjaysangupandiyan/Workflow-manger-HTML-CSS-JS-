@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .drag-item { cursor: move; }
+        .drop-zone { min-height: 100px; border: 2px dashed #e5e7eb; }
+        .drop-zone.drag-over { border-color: #3b82f6; background-color: #eff6ff; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-xl font-bold text-gray-900">SaaS Admin</h1>
+                    </div>
+                    <div class="ml-10 flex space-x-8">
+                        <button onclick="showScreen('dashboard')" class="nav-btn text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Dashboard</button>
+                        <button onclick="showScreen('users')" class="nav-btn text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">User Management</button>
+                        <button onclick="showScreen('workflow-builder')" class="nav-btn text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium">Workflow Builder</button>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">Admin</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard" class="screen active">
+        <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-0">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Workflow Dashboard</h2>
+                    <p class="text-gray-600">Monitor and manage all workflows</p>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-2xl font-bold text-green-600">12</div>
+                        <div class="text-sm text-gray-600">Active Workflows</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-2xl font-bold text-yellow-600">5</div>
+                        <div class="text-sm text-gray-600">Incomplete</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-2xl font-bold text-red-600">2</div>
+                        <div class="text-sm text-gray-600">Blocked</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <div class="text-2xl font-bold text-blue-600">19</div>
+                        <div class="text-sm text-gray-600">Total Workflows</div>
+                    </div>
+                </div>
+
+                <!-- Workflows Table -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+                    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="text-lg font-medium text-gray-900">All Workflows</h3>
+                        <button onclick="showScreen('workflow-builder')" class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+                            Create New Workflow
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Workflow Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned To</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="workflows-table">
+                                <!-- Workflows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Screen -->
+    <div id="users" class="screen">
+        <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-0">
+                <div class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">User Management</h2>
+                        <p class="text-gray-600">Add, edit, and manage user accounts</p>
+                    </div>
+                    <button onclick="openUserModal()" class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+                        Add New User
+                    </button>
+                </div>
+
+                <!-- Users Table -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="users-table">
+                                <!-- Users will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Builder Screen -->
+    <div id="workflow-builder" class="screen">
+        <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-0">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Workflow Builder</h2>
+                    <p class="text-gray-600">Create and configure workflows</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Workflow Form -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Workflow Details</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Workflow Name</label>
+                                    <input type="text" id="workflow-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter workflow name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                    <textarea id="workflow-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Describe the workflow"></textarea>
+                                </div>
+                            </div>
+
+                            <h4 class="text-md font-medium text-gray-900 mt-6 mb-3">Available Steps</h4>
+                            <div class="space-y-2">
+                                <div class="drag-item bg-blue-50 border border-blue-200 p-3 rounded-md cursor-move" draggable="true" data-step="review">
+                                    <div class="font-medium text-blue-900">Review Step</div>
+                                    <div class="text-sm text-blue-700">Document review and approval</div>
+                                </div>
+                                <div class="drag-item bg-green-50 border border-green-200 p-3 rounded-md cursor-move" draggable="true" data-step="approval">
+                                    <div class="font-medium text-green-900">Approval Step</div>
+                                    <div class="text-sm text-green-700">Manager approval required</div>
+                                </div>
+                                <div class="drag-item bg-yellow-50 border border-yellow-200 p-3 rounded-md cursor-move" draggable="true" data-step="notification">
+                                    <div class="font-medium text-yellow-900">Notification Step</div>
+                                    <div class="text-sm text-yellow-700">Send notifications to users</div>
+                                </div>
+                                <div class="drag-item bg-purple-50 border border-purple-200 p-3 rounded-md cursor-move" draggable="true" data-step="task">
+                                    <div class="font-medium text-purple-900">Task Assignment</div>
+                                    <div class="text-sm text-purple-700">Assign tasks to team members</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow Builder -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-medium text-gray-900">Workflow Steps</h3>
+                                <div class="space-x-2">
+                                    <button onclick="clearWorkflow()" class="text-gray-600 hover:text-gray-800 px-3 py-1 text-sm">Clear</button>
+                                    <button onclick="saveWorkflow()" class="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700">Save Workflow</button>
+                                </div>
+                            </div>
+                            
+                            <div id="workflow-steps" class="drop-zone rounded-lg p-6 min-h-96">
+                                <div class="text-center text-gray-500">
+                                    <div class="text-lg mb-2">🔄</div>
+                                    <div>Drag steps here to build your workflow</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900" id="modal-title">Add New User</h3>
+            </div>
+            <div class="px-6 py-4">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="user-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="user-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                        <select id="user-role" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="admin">Admin</option>
+                            <option value="manager">Manager</option>
+                            <option value="user">User</option>
+                            <option value="viewer">Viewer</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                <button onclick="closeUserModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200">Cancel</button>
+                <button onclick="saveUser()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        let users = [
+            { id: 1, name: 'John Smith', email: 'john@company.com', role: 'admin', status: 'active' },
+            { id: 2, name: 'Sarah Johnson', email: 'sarah@company.com', role: 'manager', status: 'active' },
+            { id: 3, name: 'Mike Davis', email: 'mike@company.com', role: 'user', status: 'active' },
+            { id: 4, name: 'Lisa Chen', email: 'lisa@company.com', role: 'user', status: 'inactive' }
+        ];
+
+        let workflows = [
+            { id: 1, name: 'Document Approval', status: 'active', progress: 75, assignedTo: 'Sarah Johnson' },
+            { id: 2, name: 'Employee Onboarding', status: 'active', progress: 100, assignedTo: 'Mike Davis' },
+            { id: 3, name: 'Budget Review', status: 'incomplete', progress: 30, assignedTo: 'John Smith' },
+            { id: 4, name: 'Project Planning', status: 'blocked', progress: 10, assignedTo: 'Lisa Chen' },
+            { id: 5, name: 'Quality Assurance', status: 'active', progress: 60, assignedTo: 'Sarah Johnson' }
+        ];
+
+        let currentEditingUser = null;
+        let workflowSteps = [];
+
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('text-blue-600', 'bg-blue-50'));
+            event.target.classList.add('text-blue-600', 'bg-blue-50');
+
+            if (screenId === 'dashboard') renderWorkflows();
+            if (screenId === 'users') renderUsers();
+        }
+
+        // User Management
+        function renderUsers() {
+            const tbody = document.getElementById('users-table');
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleBadgeClass(user.role)}">${user.role}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadgeClass(user.status)}">${user.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getRoleBadgeClass(role) {
+            const classes = {
+                admin: 'bg-red-100 text-red-800',
+                manager: 'bg-blue-100 text-blue-800',
+                user: 'bg-green-100 text-green-800',
+                viewer: 'bg-gray-100 text-gray-800'
+            };
+            return classes[role] || 'bg-gray-100 text-gray-800';
+        }
+
+        function getStatusBadgeClass(status) {
+            return status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+        }
+
+        function openUserModal(userId = null) {
+            currentEditingUser = userId;
+            const modal = document.getElementById('user-modal');
+            const title = document.getElementById('modal-title');
+            
+            if (userId) {
+                const user = users.find(u => u.id === userId);
+                title.textContent = 'Edit User';
+                document.getElementById('user-name').value = user.name;
+                document.getElementById('user-email').value = user.email;
+                document.getElementById('user-role').value = user.role;
+            } else {
+                title.textContent = 'Add New User';
+                document.getElementById('user-name').value = '';
+                document.getElementById('user-email').value = '';
+                document.getElementById('user-role').value = 'user';
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+            document.getElementById('user-modal').classList.remove('flex');
+        }
+
+        function saveUser() {
+            const name = document.getElementById('user-name').value;
+            const email = document.getElementById('user-email').value;
+            const role = document.getElementById('user-role').value;
+
+            if (!name || !email) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (currentEditingUser) {
+                const userIndex = users.findIndex(u => u.id === currentEditingUser);
+                users[userIndex] = { ...users[userIndex], name, email, role };
+            } else {
+                const newUser = {
+                    id: Math.max(...users.map(u => u.id)) + 1,
+                    name, email, role,
+                    status: 'active'
+                };
+                users.push(newUser);
+            }
+
+            closeUserModal();
+            renderUsers();
+        }
+
+        function editUser(userId) {
+            openUserModal(userId);
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                users = users.filter(u => u.id !== userId);
+                renderUsers();
+            }
+        }
+
+        // Workflow Management
+        function renderWorkflows() {
+            const tbody = document.getElementById('workflows-table');
+            tbody.innerHTML = workflows.map(workflow => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${workflow.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getWorkflowStatusClass(workflow.status)}">${workflow.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: ${workflow.progress}%"></div>
+                        </div>
+                        <span class="text-xs text-gray-500">${workflow.progress}%</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${workflow.assignedTo}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editWorkflow(${workflow.id})" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                        <button onclick="deleteWorkflow(${workflow.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getWorkflowStatusClass(status) {
+            const classes = {
+                active: 'bg-green-100 text-green-800',
+                incomplete: 'bg-yellow-100 text-yellow-800',
+                blocked: 'bg-red-100 text-red-800'
+            };
+            return classes[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        function editWorkflow(workflowId) {
+            showScreen('workflow-builder');
+            // In a real app, you'd load the workflow data here
+        }
+
+        function deleteWorkflow(workflowId) {
+            if (confirm('Are you sure you want to delete this workflow?')) {
+                workflows = workflows.filter(w => w.id !== workflowId);
+                renderWorkflows();
+            }
+        }
+
+        // Workflow Builder
+        function setupDragAndDrop() {
+            const dragItems = document.querySelectorAll('.drag-item');
+            const dropZone = document.getElementById('workflow-steps');
+
+            dragItems.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', e.target.dataset.step);
+                });
+            });
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                
+                const stepType = e.dataTransfer.getData('text/plain');
+                addWorkflowStep(stepType);
+            });
+        }
+
+        function addWorkflowStep(stepType) {
+            const stepConfig = {
+                review: { name: 'Review Step', color: 'blue', description: 'Document review and approval' },
+                approval: { name: 'Approval Step', color: 'green', description: 'Manager approval required' },
+                notification: { name: 'Notification Step', color: 'yellow', description: 'Send notifications to users' },
+                task: { name: 'Task Assignment', color: 'purple', description: 'Assign tasks to team members' }
+            };
+
+            const config = stepConfig[stepType];
+            const stepId = Date.now();
+            
+            workflowSteps.push({
+                id: stepId,
+                type: stepType,
+                name: config.name,
+                assignedRole: 'user'
+            });
+
+            renderWorkflowSteps();
+        }
+
+        function renderWorkflowSteps() {
+            const container = document.getElementById('workflow-steps');
+            
+            if (workflowSteps.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-500">
+                        <div class="text-lg mb-2">🔄</div>
+                        <div>Drag steps here to build your workflow</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = workflowSteps.map((step, index) => `
+                <div class="bg-white border border-gray-200 rounded-lg p-4 mb-4">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm font-medium mr-2">Step ${index + 1}</span>
+                                <h4 class="font-medium text-gray-900">${step.name}</h4>
+                            </div>
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Assign to Role:</label>
+                                <select onchange="updateStepRole(${step.id}, this.value)" class="px-3 py-1 border border-gray-300 rounded-md text-sm">
+                                    <option value="admin" ${step.assignedRole === 'admin' ? 'selected' : ''}>Admin</option>
+                                    <option value="manager" ${step.assignedRole === 'manager' ? 'selected' : ''}>Manager</option>
+                                    <option value="user" ${step.assignedRole === 'user' ? 'selected' : ''}>User</option>
+                                    <option value="viewer" ${step.assignedRole === 'viewer' ? 'selected' : ''}>Viewer</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="removeWorkflowStep(${step.id})" class="text-red-600 hover:text-red-800 ml-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStepRole(stepId, role) {
+            const step = workflowSteps.find(s => s.id === stepId);
+            if (step) step.assignedRole = role;
+        }
+
+        function removeWorkflowStep(stepId) {
+            workflowSteps = workflowSteps.filter(s => s.id !== stepId);
+            renderWorkflowSteps();
+        }
+
+        function clearWorkflow() {
+            workflowSteps = [];
+            document.getElementById('workflow-name').value = '';
+            document.getElementById('workflow-description').value = '';
+            renderWorkflowSteps();
+        }
+
+        function saveWorkflow() {
+            const name = document.getElementById('workflow-name').value;
+            const description = document.getElementById('workflow-description').value;
+
+            if (!name || workflowSteps.length === 0) {
+                alert('Please provide a workflow name and add at least one step');
+                return;
+            }
+
+            const newWorkflow = {
+                id: Math.max(...workflows.map(w => w.id)) + 1,
+                name,
+                status: 'active',
+                progress: 0,
+                assignedTo: 'System'
+            };
+
+            workflows.push(newWorkflow);
+            alert('Workflow saved successfully!');
+            clearWorkflow();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUsers();
+            renderWorkflows();
+            setupDragAndDrop();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96c043b00211b29f',t:'MTc1NDY2OTIyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
